@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PETROL PRICE TERMINAL</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson@3/dist/topojson.min.js"></script>
+<style>
+:root {
+  --bg:     #050508;
+  --bg2:    #0b0b10;
+  --bg3:    #0f0f16;
+  --border: #1c1c2e;
+  --border2:#252540;
+  --green:  #00e676;
+  --green2: #00b84d;
+  --amber:  #ffab00;
+  --amber2: #ff8f00;
+  --red:    #ff1744;
+  --red2:   #d50000;
+  --blue:   #40c4ff;
+  --purple: #ce93d8;
+  --text:   #cfd8e3;
+  --text2:  #607d8b;
+  --text3:  #37474f;
+  --font:   'Courier New', 'Lucida Console', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ── LOADING ── */
+#loading {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 9999; gap: 18px;
+}
+.ld-logo { font-size: 11px; letter-spacing: 6px; color: var(--amber); }
+.ld-title { font-size: 22px; letter-spacing: 5px; color: var(--text); font-weight: bold; }
+.ld-bar-wrap { width: 320px; height: 2px; background: var(--border2); }
+.ld-bar { height: 100%; background: var(--amber); width: 0; transition: width 0.4s ease; }
+.ld-status { font-size: 10px; color: var(--text2); letter-spacing: 2px; }
+.ld-blink::after { content: '_'; animation: blink 0.8s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ── HEADER ── */
+#header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; height: 42px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border2);
+  flex-shrink: 0;
+}
+.hdr-left { display: flex; align-items: center; gap: 12px; }
+.hdr-brand { font-size: 13px; font-weight: bold; color: var(--amber); letter-spacing: 3px; }
+.hdr-sub { font-size: 9px; color: var(--text2); letter-spacing: 2px; }
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--red); margin-right: 4px;
+  animation: livePulse 1.4s ease-in-out infinite;
+  display: inline-block;
+}
+@keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+.live-badge {
+  display: flex; align-items: center;
+  font-size: 9px; color: var(--red); letter-spacing: 2px;
+  border: 1px solid var(--red); padding: 2px 7px;
+}
+.hdr-center { display: flex; gap: 24px; }
+.hdr-stat { text-align: center; }
+.hdr-stat-val { font-size: 14px; color: var(--green); font-weight: bold; }
+.hdr-stat-lbl { font-size: 8px; color: var(--text2); letter-spacing: 1px; }
+.hdr-right { text-align: right; }
+.hdr-time { font-size: 14px; color: var(--blue); font-weight: bold; }
+.hdr-date { font-size: 9px; color: var(--text2); letter-spacing: 1px; }
+
+/* ── CURRENCY BAR ── */
+#currency-bar {
+  display: flex; align-items: center; gap: 4px;
+  padding: 5px 14px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; overflow-x: auto;
+}
+.cb-label { font-size: 9px; color: var(--text3); letter-spacing: 2px; margin-right: 6px; white-space: nowrap; }
+.cur-btn {
+  padding: 4px 13px; border: 1px solid var(--border2);
+  background: transparent; color: var(--text2);
+  font-family: var(--font); font-size: 10px; cursor: pointer;
+  letter-spacing: 1.5px; white-space: nowrap;
+  transition: all 0.12s; outline: none;
+}
+.cur-btn:hover { border-color: var(--amber); color: var(--amber); }
+.cur-btn.active { background: var(--amber); color: #000; border-color: var(--amber); font-weight: bold; }
+
+/* ── MAIN LAYOUT ── */
+#main {
+  display: flex; flex: 1; overflow: hidden;
+}
+
+/* ── LEFT PANEL ── */
+#left-panel {
+  width: 210px; flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: hidden;
+}
+.panel-block { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.panel-hdr {
+  font-size: 8px; letter-spacing: 3px; color: var(--text3);
+  margin-bottom: 7px; text-transform: uppercase;
+}
+
+/* Search */
+.search-wrap { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+#search-input {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--border2); color: var(--text);
+  font-family: var(--font); font-size: 10px;
+  padding: 5px 8px; outline: none;
+}
+#search-input:focus { border-color: var(--amber); }
+#search-input::placeholder { color: var(--text3); }
+#search-results { max-height: 100px; overflow-y: auto; }
+.sr-item {
+  display: flex; justify-content: space-between;
+  padding: 3px 0; font-size: 10px; cursor: pointer;
+  color: var(--text2); border-bottom: 1px solid var(--border);
+}
+.sr-item:hover { color: var(--amber); }
+.sr-price { color: var(--green); }
+
+/* Ranking list */
+.rank-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 3px 0; font-size: 10px; cursor: pointer;
+}
+.rank-row:hover .rr-name { color: var(--amber); }
+.rr-num { color: var(--text3); width: 16px; flex-shrink: 0; }
+.rr-name { color: var(--text2); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rr-val { color: var(--green); font-weight: bold; flex-shrink: 0; }
+.rr-val.high { color: var(--red); }
+
+/* Global avg */
+.avg-big { font-size: 26px; color: var(--amber); font-weight: bold; line-height: 1.1; }
+.avg-unit { font-size: 9px; color: var(--text2); letter-spacing: 1px; }
+.avg-sub { font-size: 9px; color: var(--text3); margin-top: 3px; }
+
+/* Regional */
+.reg-row {
+  display: flex; justify-content: space-between;
+  padding: 2px 0; font-size: 10px;
+}
+.reg-name { color: var(--text2); }
+.reg-val { color: var(--blue); font-weight: bold; }
+
+/* ── MAP ── */
+#map-wrap {
+  flex: 1; position: relative; overflow: hidden;
+  background: radial-gradient(ellipse at center, #060b14 0%, #020508 100%);
+}
+#world-map { width: 100%; height: 100%; }
+.c-path {
+  stroke: #0d1520; stroke-width: 0.4;
+  cursor: pointer; transition: stroke-width 0.1s, opacity 0.1s;
+}
+.c-path:hover { stroke: var(--amber); stroke-width: 1.5; opacity: 0.82; }
+.c-path.selected { stroke: var(--amber); stroke-width: 2; }
+
+/* Zoom btns */
+.zoom-ctrl {
+  position: absolute; top: 14px; right: 14px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.z-btn {
+  width: 26px; height: 26px;
+  background: rgba(5,5,10,0.85); border: 1px solid var(--border2);
+  color: var(--text2); font-size: 15px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font); transition: all 0.1s;
+}
+.z-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+/* Legend */
+#legend {
+  position: absolute; bottom: 16px; left: 14px;
+  background: rgba(5,5,10,0.88); border: 1px solid var(--border2);
+  padding: 9px 12px; font-size: 9px;
+}
+.leg-title { color: var(--text3); letter-spacing: 2px; margin-bottom: 5px; }
+.leg-bar {
+  width: 130px; height: 7px;
+  background: linear-gradient(to right, #00e676, #aeea00, #ffab00, #ff6d00, #ff1744);
+  margin-bottom: 3px;
+}
+.leg-labels { display: flex; justify-content: space-between; width: 130px; color: var(--text2); }
+.leg-na { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+.leg-na-box { width: 10px; height: 7px; background: #0d1a28; border: 1px solid var(--border2); }
+
+/* Map attribution */
+.map-attr {
+  position: absolute; bottom: 16px; right: 14px;
+  font-size: 8px; color: var(--text3); letter-spacing: 1px;
+  text-align: right;
+}
+
+/* ── TOOLTIP ── */
+#tooltip {
+  position: absolute; display: none;
+  background: rgba(3,5,12,0.95); border: 1px solid var(--amber2);
+  padding: 10px 13px; pointer-events: none; min-width: 190px;
+  z-index: 200; box-shadow: 0 0 20px rgba(255,171,0,0.15);
+}
+.tt-country { font-size: 13px; color: var(--amber); font-weight: bold; margin-bottom: 7px; letter-spacing: 1px; }
+.tt-row { display: flex; justify-content: space-between; gap: 14px; padding: 1.5px 0; font-size: 10px; }
+.tt-lbl { color: var(--text2); }
+.tt-val { color: var(--green); font-weight: bold; }
+.tt-val.na { color: var(--text3); }
+.tt-divider { border-top: 1px solid var(--border); margin: 5px 0; }
+.tt-all { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; margin-top: 4px; }
+.tt-all-item { font-size: 9px; }
+.tt-all-lbl { color: var(--text3); }
+.tt-all-val { color: var(--text2); }
+
+/* ── RIGHT PANEL ── */
+#right-panel {
+  width: 210px; flex-shrink: 0;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+
+/* Selected country */
+#sel-country { padding: 12px; border-bottom: 1px solid var(--border); }
+.sel-none { color: var(--text3); font-size: 10px; letter-spacing: 1px; padding: 12px; }
+.sel-name { font-size: 13px; color: var(--amber); font-weight: bold; letter-spacing: 1px; margin-bottom: 2px; }
+.sel-region { font-size: 8px; color: var(--text3); letter-spacing: 2px; margin-bottom: 8px; }
+.sel-price-big { font-size: 30px; color: var(--green); font-weight: bold; line-height: 1; }
+.sel-unit { font-size: 9px; color: var(--text2); margin-bottom: 10px; }
+.sel-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 3px 0; border-bottom: 1px solid var(--border); font-size: 10px;
+}
+.sel-lbl { color: var(--text2); }
+.sel-val { color: var(--text); }
+
+/* All currencies in right panel */
+.cur-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+.cur-cell {
+  background: var(--bg3); border: 1px solid var(--border);
+  padding: 5px 7px; cursor: pointer; transition: border-color 0.1s;
+}
+.cur-cell:hover { border-color: var(--amber2); }
+.cur-cell.active-cur { border-color: var(--amber); background: rgba(255,171,0,0.07); }
+.cc-code { font-size: 8px; color: var(--text3); letter-spacing: 1px; }
+.cc-val { font-size: 12px; color: var(--text); font-weight: bold; }
+
+/* ── TICKER ── */
+#ticker {
+  height: 26px; flex-shrink: 0;
+  background: #03050a; border-top: 1px solid var(--border);
+  display: flex; align-items: center; overflow: hidden;
+}
+.tick-badge {
+  background: var(--amber); color: #000;
+  padding: 0 10px; height: 100%;
+  display: flex; align-items: center;
+  font-size: 9px; font-weight: bold; letter-spacing: 1px;
+  flex-shrink: 0;
+}
+.tick-content { flex: 1; overflow: hidden; position: relative; }
+.tick-scroll {
+  display: inline-flex; white-space: nowrap;
+  animation: tickMove 90s linear infinite;
+  font-size: 10px;
+}
+.tick-scroll:hover { animation-play-state: paused; }
+@keyframes tickMove { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.ti { display: inline-flex; align-items: center; gap: 5px; padding: 0 18px; }
+.ti-name { color: var(--text3); }
+.ti-price { color: var(--green); font-weight: bold; }
+.ti-sep { color: var(--border2); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="ld-logo">◈ GLOBAL MARKETS DATA ◈</div>
+  <div class="ld-title">PETROL PRICE TERMINAL</div>
+  <div class="ld-bar-wrap"><div class="ld-bar" id="ld-bar"></div></div>
+  <div class="ld-status ld-blink" id="ld-status">FETCHING EXCHANGE RATES</div>
+</div>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="hdr-left">
+    <div>
+      <div class="hdr-brand">⬡ PETROL MONITOR</div>
+      <div class="hdr-sub">GLOBAL FUEL PRICE TERMINAL</div>
+    </div>
+    <div class="live-badge"><span class="live-dot"></span>LIVE RATES</div>
+  </div>
+  <div class="hdr-center">
+    <div class="hdr-stat">
+      <div class="hdr-stat-val" id="hdr-cheapest">—</div>
+      <div class="hdr-stat-lbl">CHEAPEST</div>
+    </div>
+    <div class="hdr-stat">
+      <div class="hdr-stat-val" id="hdr-avg" style="color:var(--amber)">—</div>
+      <div class="hdr-stat-lbl">GLOBAL AVG</div>
+    </div>
+    <div class="hdr-stat">
+      <div class="hdr-stat-val" id="hdr-priciest" style="color:var(--red)">—</div>
+      <div class="hdr-stat-lbl">PRICIEST</div>
+    </div>
+    <div class="hdr-stat">
+      <div class="hdr-stat-val" id="hdr-count" style="color:var(--blue)">—</div>
+      <div class="hdr-stat-lbl">COUNTRIES</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-time" id="hdr-time">--:--:--</div>
+    <div class="hdr-date" id="hdr-date">--- --, ----</div>
+  </div>
+</div>
+
+<!-- CURRENCY BAR -->
+<div id="currency-bar">
+  <div class="cb-label">CURRENCY ▸</div>
+  <button class="cur-btn" data-cur="LOCAL">LOCAL</button>
+  <button class="cur-btn active" data-cur="USD">USD $</button>
+  <button class="cur-btn" data-cur="EUR">EUR €</button>
+  <button class="cur-btn" data-cur="GBP">GBP £</button>
+  <button class="cur-btn" data-cur="INR">INR ₹</button>
+  <button class="cur-btn" data-cur="JPY">JPY ¥</button>
+  <button class="cur-btn" data-cur="AUD">AUD A$</button>
+  <button class="cur-btn" data-cur="CAD">CAD C$</button>
+  <button class="cur-btn" data-cur="SGD">SGD S$</button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- LEFT PANEL -->
+  <div id="left-panel">
+    <!-- Search -->
+    <div class="search-wrap">
+      <input type="text" id="search-input" placeholder="▸ SEARCH COUNTRY...">
+      <div id="search-results"></div>
+    </div>
+
+    <!-- Global Average -->
+    <div class="panel-block">
+      <div class="panel-hdr">GLOBAL AVERAGE</div>
+      <div class="avg-big" id="lp-avg">—</div>
+      <div class="avg-unit">PER LITRE</div>
+      <div class="avg-sub" id="lp-avg-sub">— countries tracked</div>
+    </div>
+
+    <!-- Cheapest -->
+    <div class="panel-block">
+      <div class="panel-hdr">▼ CHEAPEST</div>
+      <div id="lp-cheapest"></div>
+    </div>
+
+    <!-- Most Expensive -->
+    <div class="panel-block">
+      <div class="panel-hdr">▲ MOST EXPENSIVE</div>
+      <div id="lp-priciest"></div>
+    </div>
+
+    <!-- Regional Averages -->
+    <div class="panel-block">
+      <div class="panel-hdr">REGIONAL AVERAGES</div>
+      <div id="lp-regions"></div>
+    </div>
+
+    <!-- Data info -->
+    <div class="panel-block">
+      <div class="panel-hdr">DATA SOURCE</div>
+      <div style="font-size:9px;color:var(--text3);line-height:1.6">
+        Prices: GlobalPetrolPrices<br>
+        FX Rates: Open Exchange Rates<br>
+        <span style="color:var(--text2)" id="lp-updated">Updated: —</span><br>
+        <span style="color:var(--text3)">Weekly refresh cycle</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div id="map-wrap">
+    <svg id="world-map"></svg>
+    <div class="zoom-ctrl">
+      <button class="z-btn" id="zoom-in">+</button>
+      <button class="z-btn" id="zoom-out">−</button>
+      <button class="z-btn" id="zoom-reset" title="Reset">⊙</button>
+    </div>
+    <div id="legend">
+      <div class="leg-title">PRICE / LITRE (USD)</div>
+      <div class="leg-bar"></div>
+      <div class="leg-labels"><span>$0.00</span><span>$1.00</span><span>$2.00+</span></div>
+      <div class="leg-na"><div class="leg-na-box"></div><span style="color:var(--text3);font-size:9px">No data</span></div>
+    </div>
+    <div class="map-attr">
+      Sources: GlobalPetrolPrices.com<br>open.er-api.com · Natural Earth
+    </div>
+    <div id="tooltip"></div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div id="right-panel">
+    <div style="padding:10px 12px;border-bottom:1px solid var(--border)">
+      <div class="panel-hdr">SELECTED COUNTRY</div>
+      <div id="sel-country"><div class="sel-none">← CLICK A COUNTRY</div></div>
+    </div>
+
+    <div class="panel-block" id="rp-currencies-block" style="display:none">
+      <div class="panel-hdr">ALL CURRENCIES</div>
+      <div class="cur-grid" id="rp-cur-grid"></div>
+    </div>
+
+    <div class="panel-block">
+      <div class="panel-hdr">PRICE CONTEXT</div>
+      <div id="rp-context" style="font-size:9px;color:var(--text3);line-height:1.8">Select a country<br>to see price context</div>
+    </div>
+
+    <div class="panel-block">
+      <div class="panel-hdr">EXCHANGE RATES (vs USD)</div>
+      <div id="rp-fx"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div id="ticker">
+  <div class="tick-badge">⬡ PRICES</div>
+  <div class="tick-content">
+    <div class="tick-scroll" id="tick-scroll">
+      <span style="color:var(--text3);font-size:10px;padding:0 20px">Loading market data...</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// PETROL DATA — prices in USD per litre (GlobalPetrolPrices, Q1 2026)
+// Key: ISO 3166-1 numeric code (matches Natural Earth / topojson)
+// ═══════════════════════════════════════════════════════════
+const COUNTRIES = {
+  4:  {n:"Afghanistan",     p:0.88,  c:"AFN", s:"؋",    r:"Asia"},
+  8:  {n:"Albania",         p:1.52,  c:"ALL", s:"L",    r:"Europe"},
+  12: {n:"Algeria",         p:0.32,  c:"DZD", s:"DA",   r:"Africa"},
+  24: {n:"Angola",          p:0.72,  c:"AOA", s:"Kz",   r:"Africa"},
+  32: {n:"Argentina",       p:0.98,  c:"ARS", s:"$",    r:"S. America"},
+  36: {n:"Australia",       p:1.56,  c:"AUD", s:"A$",   r:"Oceania"},
+  40: {n:"Austria",         p:1.75,  c:"EUR", s:"€",    r:"Europe"},
+  48: {n:"Bahrain",         p:0.29,  c:"BHD", s:"BD",   r:"Middle East"},
+  50: {n:"Bangladesh",      p:1.10,  c:"BDT", s:"৳",    r:"Asia"},
+  56: {n:"Belgium",         p:1.86,  c:"EUR", s:"€",    r:"Europe"},
+  64: {n:"Bhutan",          p:1.20,  c:"BTN", s:"Nu",   r:"Asia"},
+  68: {n:"Bolivia",         p:0.55,  c:"BOB", s:"Bs",   r:"S. America"},
+  76: {n:"Brazil",          p:1.24,  c:"BRL", s:"R$",   r:"S. America"},
+  100:{n:"Bulgaria",        p:1.50,  c:"BGN", s:"лв",   r:"Europe"},
+  104:{n:"Myanmar",         p:0.90,  c:"MMK", s:"K",    r:"Asia"},
+  116:{n:"Cambodia",        p:1.12,  c:"KHR", s:"฿",    r:"Asia"},
+  120:{n:"Cameroon",        p:1.30,  c:"XAF", s:"FCFA", r:"Africa"},
+  124:{n:"Canada",          p:1.15,  c:"CAD", s:"C$",   r:"N. America"},
+  144:{n:"Sri Lanka",       p:0.97,  c:"LKR", s:"Rs",   r:"Asia"},
+  152:{n:"Chile",           p:1.35,  c:"CLP", s:"$",    r:"S. America"},
+  156:{n:"China",           p:1.10,  c:"CNY", s:"¥",    r:"Asia"},
+  170:{n:"Colombia",        p:0.95,  c:"COP", s:"$",    r:"S. America"},
+  188:{n:"Costa Rica",      p:1.45,  c:"CRC", s:"₡",    r:"N. America"},
+  191:{n:"Croatia",         p:1.72,  c:"EUR", s:"€",    r:"Europe"},
+  196:{n:"Cyprus",          p:1.70,  c:"EUR", s:"€",    r:"Europe"},
+  203:{n:"Czech Republic",  p:1.65,  c:"CZK", s:"Kč",   r:"Europe"},
+  208:{n:"Denmark",         p:2.05,  c:"DKK", s:"kr",   r:"Europe"},
+  214:{n:"Dominican Rep.",  p:1.20,  c:"DOP", s:"RD$",  r:"N. America"},
+  218:{n:"Ecuador",         p:0.55,  c:"USD", s:"$",    r:"S. America"},
+  818:{n:"Egypt",           p:0.38,  c:"EGP", s:"E£",   r:"Africa"},
+  222:{n:"El Salvador",     p:1.00,  c:"USD", s:"$",    r:"N. America"},
+  231:{n:"Ethiopia",        p:1.00,  c:"ETB", s:"Br",   r:"Africa"},
+  233:{n:"Estonia",         p:1.65,  c:"EUR", s:"€",    r:"Europe"},
+  246:{n:"Finland",         p:1.92,  c:"EUR", s:"€",    r:"Europe"},
+  250:{n:"France",          p:1.87,  c:"EUR", s:"€",    r:"Europe"},
+  266:{n:"Gabon",           p:0.89,  c:"XAF", s:"FCFA", r:"Africa"},
+  276:{n:"Germany",         p:1.91,  c:"EUR", s:"€",    r:"Europe"},
+  288:{n:"Ghana",           p:1.05,  c:"GHS", s:"₵",    r:"Africa"},
+  300:{n:"Greece",          p:1.84,  c:"EUR", s:"€",    r:"Europe"},
+  320:{n:"Guatemala",       p:1.02,  c:"GTQ", s:"Q",    r:"N. America"},
+  332:{n:"Haiti",           p:1.30,  c:"HTG", s:"G",    r:"N. America"},
+  340:{n:"Honduras",        p:1.08,  c:"HNL", s:"L",    r:"N. America"},
+  344:{n:"Hong Kong",       p:2.50,  c:"HKD", s:"HK$",  r:"Asia"},
+  348:{n:"Hungary",         p:1.55,  c:"HUF", s:"Ft",   r:"Europe"},
+  352:{n:"Iceland",         p:2.22,  c:"ISK", s:"kr",   r:"Europe"},
+  356:{n:"India",           p:1.04,  c:"INR", s:"₹",    r:"Asia"},
+  360:{n:"Indonesia",       p:0.59,  c:"IDR", s:"Rp",   r:"Asia"},
+  364:{n:"Iran",            p:0.03,  c:"IRR", s:"﷼",    r:"Middle East"},
+  368:{n:"Iraq",            p:0.48,  c:"IQD", s:"ع.د",  r:"Middle East"},
+  372:{n:"Ireland",         p:1.84,  c:"EUR", s:"€",    r:"Europe"},
+  376:{n:"Israel",          p:1.91,  c:"ILS", s:"₪",    r:"Middle East"},
+  380:{n:"Italy",           p:1.82,  c:"EUR", s:"€",    r:"Europe"},
+  388:{n:"Jamaica",         p:1.40,  c:"JMD", s:"J$",   r:"N. America"},
+  392:{n:"Japan",           p:1.46,  c:"JPY", s:"¥",    r:"Asia"},
+  400:{n:"Jordan",          p:1.25,  c:"JOD", s:"JD",   r:"Middle East"},
+  398:{n:"Kazakhstan",      p:0.54,  c:"KZT", s:"₸",    r:"Asia"},
+  404:{n:"Kenya",           p:1.26,  c:"KES", s:"Ksh",  r:"Africa"},
+  410:{n:"South Korea",     p:1.55,  c:"KRW", s:"₩",    r:"Asia"},
+  414:{n:"Kuwait",          p:0.29,  c:"KWD", s:"KD",   r:"Middle East"},
+  418:{n:"Laos",            p:1.10,  c:"LAK", s:"₭",    r:"Asia"},
+  422:{n:"Lebanon",         p:1.20,  c:"LBP", s:"L£",   r:"Middle East"},
+  434:{n:"Libya",           p:0.03,  c:"LYD", s:"LD",   r:"Africa"},
+  440:{n:"Lithuania",       p:1.60,  c:"EUR", s:"€",    r:"Europe"},
+  442:{n:"Luxembourg",      p:1.60,  c:"EUR", s:"€",    r:"Europe"},
+  454:{n:"Malawi",          p:1.12,  c:"MWK", s:"MK",   r:"Africa"},
+  458:{n:"Malaysia",        p:0.47,  c:"MYR", s:"RM",   r:"Asia"},
+  484:{n:"Mexico",          p:1.02,  c:"MXN", s:"$",    r:"N. America"},
+  496:{n:"Mongolia",        p:1.20,  c:"MNT", s:"₮",    r:"Asia"},
+  504:{n:"Morocco",         p:1.35,  c:"MAD", s:"MAD",  r:"Africa"},
+  516:{n:"Namibia",         p:1.30,  c:"NAD", s:"N$",   r:"Africa"},
+  524:{n:"Nepal",           p:1.10,  c:"NPR", s:"Rs",   r:"Asia"},
+  528:{n:"Netherlands",     p:2.22,  c:"EUR", s:"€",    r:"Europe"},
+  554:{n:"New Zealand",     p:1.82,  c:"NZD", s:"NZ$",  r:"Oceania"},
+  558:{n:"Nicaragua",       p:1.22,  c:"NIO", s:"C$",   r:"N. America"},
+  566:{n:"Nigeria",         p:0.55,  c:"NGN", s:"₦",    r:"Africa"},
+  578:{n:"Norway",          p:2.12,  c:"NOK", s:"kr",   r:"Europe"},
+  586:{n:"Pakistan",        p:0.75,  c:"PKR", s:"₨",    r:"Asia"},
+  591:{n:"Panama",          p:1.02,  c:"PAB", s:"B/.",  r:"N. America"},
+  600:{n:"Paraguay",        p:1.35,  c:"PYG", s:"₲",    r:"S. America"},
+  604:{n:"Peru",            p:1.25,  c:"PEN", s:"S/.",  r:"S. America"},
+  608:{n:"Philippines",     p:1.05,  c:"PHP", s:"₱",    r:"Asia"},
+  616:{n:"Poland",          p:1.55,  c:"PLN", s:"zł",   r:"Europe"},
+  620:{n:"Portugal",        p:1.80,  c:"EUR", s:"€",    r:"Europe"},
+  634:{n:"Qatar",           p:0.44,  c:"QAR", s:"QR",   r:"Middle East"},
+  642:{n:"Romania",         p:1.58,  c:"RON", s:"lei",  r:"Europe"},
+  643:{n:"Russia",          p:0.60,  c:"RUB", s:"₽",    r:"Europe"},
+  682:{n:"Saudi Arabia",    p:0.25,  c:"SAR", s:"SR",   r:"Middle East"},
+  686:{n:"Senegal",         p:1.26,  c:"XOF", s:"FCFA", r:"Africa"},
+  694:{n:"Sierra Leone",    p:1.20,  c:"SLL", s:"Le",   r:"Africa"},
+  703:{n:"Slovakia",        p:1.65,  c:"EUR", s:"€",    r:"Europe"},
+  705:{n:"Slovenia",        p:1.75,  c:"EUR", s:"€",    r:"Europe"},
+  710:{n:"South Africa",    p:1.35,  c:"ZAR", s:"R",    r:"Africa"},
+  724:{n:"Spain",           p:1.67,  c:"EUR", s:"€",    r:"Europe"},
+  729:{n:"Sudan",           p:0.85,  c:"SDG", s:"ج.س.", r:"Africa"},
+  752:{n:"Sweden",          p:1.97,  c:"SEK", s:"kr",   r:"Europe"},
+  756:{n:"Switzerland",     p:1.95,  c:"CHF", s:"Fr",   r:"Europe"},
+  764:{n:"Thailand",        p:1.15,  c:"THB", s:"฿",    r:"Asia"},
+  780:{n:"Trinidad & Tobago",p:0.40, c:"TTD", s:"TT$",  r:"N. America"},
+  788:{n:"Tunisia",         p:0.82,  c:"TND", s:"DT",   r:"Africa"},
+  792:{n:"Turkey",          p:1.25,  c:"TRY", s:"₺",    r:"Middle East"},
+  800:{n:"Uganda",          p:1.20,  c:"UGX", s:"USh",  r:"Africa"},
+  804:{n:"Ukraine",         p:1.35,  c:"UAH", s:"₴",    r:"Europe"},
+  784:{n:"UAE",             p:0.63,  c:"AED", s:"AED",  r:"Middle East"},
+  826:{n:"United Kingdom",  p:1.72,  c:"GBP", s:"£",    r:"Europe"},
+  840:{n:"United States",   p:0.93,  c:"USD", s:"$",    r:"N. America"},
+  858:{n:"Uruguay",         p:1.65,  c:"UYU", s:"$U",   r:"S. America"},
+  860:{n:"Uzbekistan",      p:0.68,  c:"UZS", s:"so'm", r:"Asia"},
+  862:{n:"Venezuela",       p:0.025, c:"VES", s:"Bs.F", r:"S. America"},
+  704:{n:"Vietnam",         p:1.00,  c:"VND", s:"₫",    r:"Asia"},
+  887:{n:"Yemen",           p:0.52,  c:"YER", s:"﷼",    r:"Middle East"},
+  894:{n:"Zambia",          p:1.45,  c:"ZMW", s:"ZK",   r:"Africa"},
+  716:{n:"Zimbabwe",        p:1.50,  c:"ZWL", s:"Z$",   r:"Africa"},
+  // Extras
+  192:{n:"Cuba",            p:0.70,  c:"CUP", s:"$",    r:"N. America"},
+  76: {n:"Brazil",          p:1.24,  c:"BRL", s:"R$",   r:"S. America"},
+  512:{n:"Oman",            p:0.37,  c:"OMR", s:"﷼",    r:"Middle East"},
+  586:{n:"Pakistan",        p:0.75,  c:"PKR", s:"₨",    r:"Asia"},
+  144:{n:"Sri Lanka",       p:0.97,  c:"LKR", s:"Rs",   r:"Asia"},
+  466:{n:"Mali",            p:1.30,  c:"XOF", s:"FCFA", r:"Africa"},
+  484:{n:"Mexico",          p:1.02,  c:"MXN", s:"$",    r:"N. America"},
+};
+
+// Currency display configs
+const CURRENCIES = {
+  LOCAL: { label:"LOCAL",  sym:"",   code:"LOCAL"  },
+  USD:   { label:"USD",    sym:"$",  code:"USD"    },
+  EUR:   { label:"EUR",    sym:"€",  code:"EUR"    },
+  GBP:   { label:"GBP",   sym:"£",  code:"GBP"    },
+  INR:   { label:"INR",    sym:"₹",  code:"INR"    },
+  JPY:   { label:"JPY",    sym:"¥",  code:"JPY"    },
+  AUD:   { label:"AUD",    sym:"A$", code:"AUD"    },
+  CAD:   { label:"CAD",    sym:"C$", code:"CAD"    },
+  SGD:   { label:"SGD",    sym:"S$", code:"SGD"    },
+};
+
+const DISPLAY_CURRENCIES = ["LOCAL","USD","EUR","GBP","INR","JPY","AUD","CAD","SGD"];
+
+// ── HARDCODED FALLBACK (used if prices.json not available) ──
+const COUNTRIES_FALLBACK = COUNTRIES;
+
+// ── STATE ──
+let selectedCurrency = "USD";
+let fxRates = { USD:1 };
+let selectedCountryId = null;
+let worldData = null;
+let projection, path, svg, g, zoom;
+let pricesLastUpdated = null;
+
+// ── LOAD prices.json (scraped weekly) ──
+async function loadPricesJSON() {
+  try {
+    const res = await fetch('./prices.json?_=' + Date.now());
+    if (!res.ok) throw new Error('prices.json not found');
+    const data = await res.json();
+    if (data.prices && Object.keys(data.prices).length > 20) {
+      // Merge scraped data into COUNTRIES (use numeric keys)
+      for (const [iso, entry] of Object.entries(data.prices)) {
+        COUNTRIES[+iso] = entry;
+      }
+      pricesLastUpdated = data.updated ? new Date(data.updated) : null;
+      const src = data.source || 'GlobalPetrolPrices.com';
+      console.log(`✓ Loaded ${data.count} prices from ${src} (${data.updated})`);
+      return true;
+    }
+  } catch (e) {
+    console.info('prices.json not loaded, using built-in data:', e.message);
+  }
+  pricesLastUpdated = new Date();
+  return false;
+}
+
+// ── HELPERS ──
+function convertPrice(usdPrice, toCurrency, fromCountryCurrencyCode) {
+  if (toCurrency === "LOCAL") {
+    const rate = fxRates[fromCountryCurrencyCode] || 1;
+    return usdPrice * rate;
+  }
+  const rate = fxRates[toCurrency] || 1;
+  return usdPrice * rate;
+}
+
+function formatPrice(val, currency, localCurrencyCode) {
+  if (currency === "LOCAL") {
+    if (val >= 1000) return val.toFixed(0);
+    if (val >= 100)  return val.toFixed(1);
+    return val.toFixed(2);
+  }
+  if (currency === "JPY") return val.toFixed(0);
+  if (val >= 100) return val.toFixed(1);
+  return val.toFixed(2);
+}
+
+function getCurrencySymbol(currency, localSym) {
+  if (currency === "LOCAL") return localSym || "";
+  return CURRENCIES[currency]?.sym || currency;
+}
+
+function getCountryPriceDisplay(countryData, currency) {
+  const sym = getCurrencySymbol(currency, countryData.s);
+  const val = convertPrice(countryData.p, currency, countryData.c);
+  return sym + formatPrice(val, currency, countryData.c);
+}
+
+// ── COLOR SCALE ──
+const colorScale = d3.scaleSequential()
+  .domain([0, 2.2])
+  .interpolator(d3.interpolateRgbBasis([
+    "#00e676","#69f0ae","#aeea00","#ffff00","#ffab00","#ff6d00","#ff1744","#b71c1c"
+  ]));
+
+function getCountryColor(id) {
+  const c = COUNTRIES[id];
+  if (!c) return "#0d1a28";
+  return colorScale(Math.min(c.p, 2.2));
+}
+
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  const t = now.toTimeString().slice(0,8);
+  const d = now.toLocaleDateString("en-US",{weekday:"short",year:"numeric",month:"short",day:"numeric"}).toUpperCase();
+  document.getElementById("hdr-time").textContent = t;
+  document.getElementById("hdr-date").textContent = d;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── EXCHANGE RATES ──
+async function fetchFXRates() {
+  try {
+    const res = await fetch("https://open.er-api.com/v6/latest/USD");
+    const data = await res.json();
+    if (data.rates) {
+      fxRates = data.rates;
+      fxRates.USD = 1;
+      console.log("FX rates loaded:", Object.keys(fxRates).length, "currencies");
+    }
+  } catch(e) {
+    console.warn("FX fetch failed, using fallback rates:", e);
+    // Fallback rates
+    fxRates = {
+      USD:1, EUR:0.92, GBP:0.79, INR:83.5, JPY:149.5,
+      AUD:1.53, CAD:1.36, SGD:1.34, CNY:7.24, BRL:4.97,
+      RUB:87.5, INR:83.5, MXN:17.2, ARS:900, KRW:1330,
+      THB:35.2, MYR:4.7,  IDR:15800, PKR:278, NGN:1450,
+      ZAR:18.8, EGP:31.0, TRY:30.5, SAR:3.75, AED:3.67,
+      QAR:3.64, KWD:0.307, BHD:0.377, IQD:1310, OMR:0.385,
+      JOD:0.709, ILS:3.7,  DKK:6.88, NOK:10.8, SEK:10.5,
+      CHF:0.89, PLN:4.0,  CZK:22.9, HUF:360,  RON:4.6,
+      HRK:7.0,  BGN:1.79, UAH:38.5, KZT:450,  UZS:12500,
+      VND:24400, PHP:56.5, NPR:133,  LKR:310,  BDT:110,
+      MMK:2100, KHR:4100, MNT:3400, AFN:77,   ETB:56,
+      KES:130,  GHS:11.8, ZMW:18.5, ZWL:360,  UGX:3750,
+      TND:3.1,  MAD:10.1, DZD:135, AOA:830,  NAD:18.8,
+      MWK:1730, SLL:20000,SDG:600, COP:3900, PEN:3.7,
+      CLP:920,  UYU:38.8, PYG:7300, BOB:6.9,  GTQ:7.8,
+      HNL:24.8, NIO:36.6, DOP:57.5, JMD:155,  CRC:525,
+      PAB:1.0,  CUP:24,  BRL:4.97, TTD:6.8,  HKD:7.83,
+      NZD:1.63, ISK:138, ALL:104,  MKD:56.8, BAM:1.79,
+      RSD:109,  VES:36,  IRR:42000, LYD:4.85, LBP:89500,
+      YER:250,  SYP:2500,
+    };
+  }
+}
+
+// ── HEADER STATS ──
+function updateHeaderStats() {
+  const entries = Object.values(COUNTRIES);
+  const sorted = [...entries].sort((a,b) => a.p - b.p);
+  const avg = entries.reduce((s,c) => s + c.p, 0) / entries.length;
+
+  const sym = getCurrencySymbol(selectedCurrency, "");
+  const cheapest = sorted[0];
+  const priciest = sorted[sorted.length - 1];
+
+  if (selectedCurrency === "LOCAL") {
+    document.getElementById("hdr-cheapest").textContent = cheapest.n + " " + getCountryPriceDisplay(cheapest,"USD");
+    document.getElementById("hdr-priciest").textContent = priciest.n + " " + getCountryPriceDisplay(priciest,"USD");
+    document.getElementById("hdr-avg").textContent = "$" + avg.toFixed(2);
+  } else {
+    const rate = fxRates[selectedCurrency] || 1;
+    const avgC = avg * rate;
+    const cheapV = cheapest.p * rate;
+    const priV = priciest.p * rate;
+    const fmt = v => selectedCurrency === "JPY" ? v.toFixed(0) : v.toFixed(2);
+    document.getElementById("hdr-cheapest").textContent = cheapest.n.split(" ")[0] + " " + sym + fmt(cheapV);
+    document.getElementById("hdr-priciest").textContent = priciest.n.split(" ")[0] + " " + sym + fmt(priV);
+    document.getElementById("hdr-avg").textContent = sym + fmt(avgC);
+  }
+  document.getElementById("hdr-count").textContent = entries.length;
+}
+
+// ── LEFT PANEL ──
+function updateLeftPanel() {
+  const entries = Object.entries(COUNTRIES);
+  const sorted = [...entries].sort((a,b) => a[1].p - b[1].p);
+  const avg = entries.reduce((s,[,c]) => s + c.p, 0) / entries.length;
+  const rate = selectedCurrency === "LOCAL" ? 1 : (fxRates[selectedCurrency] || 1);
+  const sym = selectedCurrency === "LOCAL" ? "$" : (CURRENCIES[selectedCurrency]?.sym || "");
+
+  // Avg
+  const avgDisp = avg * (selectedCurrency === "LOCAL" ? 1 : rate);
+  document.getElementById("lp-avg").textContent = sym + (selectedCurrency === "JPY" ? avgDisp.toFixed(0) : avgDisp.toFixed(2));
+  document.getElementById("lp-avg-sub").textContent = entries.length + " countries tracked";
+  const updatedDate = pricesLastUpdated || new Date();
+  document.getElementById("lp-updated").textContent = "Updated: " + updatedDate.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+
+  // Cheapest 8
+  const cheapestHTML = sorted.slice(0,8).map(([id,c],i) => {
+    const v = c.p * (selectedCurrency === "LOCAL" ? 1 : rate);
+    const disp = sym + (selectedCurrency === "JPY" ? v.toFixed(0) : v.toFixed(2));
+    return `<div class="rank-row" onclick="selectCountry(${id})">
+      <span class="rr-num">${i+1}</span>
+      <span class="rr-name">${c.n}</span>
+      <span class="rr-val">${disp}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("lp-cheapest").innerHTML = cheapestHTML;
+
+  // Priciest 8
+  const priHTML = sorted.slice(-8).reverse().map(([id,c],i) => {
+    const v = c.p * (selectedCurrency === "LOCAL" ? 1 : rate);
+    const disp = sym + (selectedCurrency === "JPY" ? v.toFixed(0) : v.toFixed(2));
+    return `<div class="rank-row" onclick="selectCountry(${id})">
+      <span class="rr-num">${i+1}</span>
+      <span class="rr-name">${c.n}</span>
+      <span class="rr-val high">${disp}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("lp-priciest").innerHTML = priHTML;
+
+  // Regional averages
+  const regions = {};
+  entries.forEach(([,c]) => {
+    if (!regions[c.r]) regions[c.r] = {sum:0, cnt:0};
+    regions[c.r].sum += c.p;
+    regions[c.r].cnt++;
+  });
+  const regHTML = Object.entries(regions).sort((a,b) => a[1].sum/a[1].cnt - b[1].sum/b[1].cnt).map(([r, v]) => {
+    const avg = v.sum / v.cnt * (selectedCurrency === "LOCAL" ? 1 : rate);
+    return `<div class="reg-row">
+      <span class="reg-name">${r}</span>
+      <span class="reg-val">${sym}${selectedCurrency === "JPY" ? avg.toFixed(0) : avg.toFixed(2)}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("lp-regions").innerHTML = regHTML;
+}
+
+// ── TICKER ──
+function updateTicker() {
+  const rate = selectedCurrency === "LOCAL" ? 1 : (fxRates[selectedCurrency] || 1);
+  const sym = selectedCurrency === "LOCAL" ? "$" : (CURRENCIES[selectedCurrency]?.sym || "");
+  const entries = Object.entries(COUNTRIES).sort((a,b) => a[1].p - b[1].p);
+
+  const items = entries.map(([,c]) => {
+    const v = c.p * (selectedCurrency === "LOCAL" ? 1 : rate);
+    const disp = sym + (selectedCurrency === "JPY" ? v.toFixed(0) : v.toFixed(2));
+    return `<span class="ti">
+      <span class="ti-name">${c.n.toUpperCase()}</span>
+      <span class="ti-price">${disp}/L</span>
+      <span class="ti-sep">|</span>
+    </span>`;
+  }).join("");
+
+  // Duplicate for seamless loop
+  document.getElementById("tick-scroll").innerHTML = items + items;
+}
+
+// ── SELECTED COUNTRY ──
+function updateSelectedCountry(id) {
+  selectedCountryId = id;
+  const c = COUNTRIES[id];
+  const rp = document.getElementById("sel-country");
+  const rpCurBlock = document.getElementById("rp-currencies-block");
+  const rpContext = document.getElementById("rp-context");
+
+  if (!c) {
+    rp.innerHTML = '<div class="sel-none">← CLICK A COUNTRY</div>';
+    rpCurBlock.style.display = "none";
+    rpContext.innerHTML = "Select a country<br>to see price context";
+    return;
+  }
+
+  const rate = selectedCurrency === "LOCAL" ? 1 : (fxRates[selectedCurrency] || 1);
+  const sym = getCurrencySymbol(selectedCurrency, c.s);
+  const val = convertPrice(c.p, selectedCurrency, c.c);
+  const disp = sym + formatPrice(val, selectedCurrency, c.c);
+
+  const allEntries = Object.values(COUNTRIES).sort((a,b) => a.p - b.p);
+  const rank = allEntries.findIndex(x => x.n === c.n) + 1;
+  const total = allEntries.length;
+  const pct = ((rank / total) * 100).toFixed(0);
+
+  rp.innerHTML = `
+    <div class="sel-name">${c.n.toUpperCase()}</div>
+    <div class="sel-region">${c.r.toUpperCase()} · RANK ${rank}/${total}</div>
+    <div class="sel-price-big">${disp}</div>
+    <div class="sel-unit">PER LITRE · ${selectedCurrency === "LOCAL" ? c.c : selectedCurrency}</div>
+    <div class="sel-row"><span class="sel-lbl">USD PRICE</span><span class="sel-val">$${c.p.toFixed(3)}/L</span></div>
+    <div class="sel-row"><span class="sel-lbl">LOCAL CUR.</span><span class="sel-val">${c.c}</span></div>
+    <div class="sel-row"><span class="sel-lbl">REGION</span><span class="sel-val">${c.r}</span></div>
+    <div class="sel-row"><span class="sel-lbl">CHEAPER THAN</span><span class="sel-val">${100 - parseInt(pct)}% of world</span></div>
+  `;
+
+  // All currencies grid
+  rpCurBlock.style.display = "block";
+  const grid = document.getElementById("rp-cur-grid");
+  grid.innerHTML = DISPLAY_CURRENCIES.map(cur => {
+    const v = convertPrice(c.p, cur, c.c);
+    const s = getCurrencySymbol(cur, c.s);
+    const f = cur === "JPY" ? v.toFixed(0) : v >= 100 ? v.toFixed(1) : v.toFixed(2);
+    return `<div class="cur-cell ${cur === selectedCurrency ? "active-cur":""}" onclick="switchCurrency('${cur}')">
+      <div class="cc-code">${cur}</div>
+      <div class="cc-val">${s}${f}</div>
+    </div>`;
+  }).join("");
+
+  // Context
+  const globalAvg = allEntries.reduce((s,x) => s + x.p, 0) / allEntries.length;
+  const diff = ((c.p - globalAvg) / globalAvg * 100).toFixed(1);
+  const cheaper = c.p < globalAvg;
+  const regionEntries = allEntries.filter(x => x.r === c.r);
+  const regionAvg = regionEntries.reduce((s,x) => s + x.p, 0) / regionEntries.length;
+  const rdiff = ((c.p - regionAvg) / regionAvg * 100).toFixed(1);
+
+  rpContext.innerHTML = `
+    <span style="color:var(--text2)">vs World Avg:</span>
+    <span style="color:${cheaper?"var(--green)":"var(--red)"}">${cheaper?"▼":"▲"} ${Math.abs(diff)}%</span><br>
+    <span style="color:var(--text2)">vs ${c.r} Avg:</span>
+    <span style="color:${c.p<regionAvg?"var(--green)":"var(--red)"}">${c.p<regionAvg?"▼":"▲"} ${Math.abs(rdiff)}%</span><br>
+    <span style="color:var(--text2)">World Avg:</span>
+    <span style="color:var(--amber)">$${globalAvg.toFixed(2)}/L</span><br>
+    <span style="color:var(--text2)">${c.r} Avg:</span>
+    <span style="color:var(--blue)">$${regionAvg.toFixed(2)}/L</span>
+  `;
+}
+
+// ── RIGHT PANEL FX RATES ──
+function updateFXPanel() {
+  const showCurs = ["EUR","GBP","INR","JPY","AUD","CAD","SGD","CNY","BRL","RUB"];
+  const html = showCurs.map(cur => {
+    const rate = fxRates[cur] || "—";
+    const val = typeof rate === "number" ? rate.toFixed(cur==="JPY"||cur==="INR"||rate>100?2:4) : rate;
+    return `<div class="reg-row">
+      <span class="reg-name">USD/${cur}</span>
+      <span class="reg-val" style="color:var(--text2)">${val}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("rp-fx").innerHTML = html;
+}
+
+// ── MAP ──
+function initMap() {
+  const container = document.getElementById("map-wrap");
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+
+  svg = d3.select("#world-map")
+    .attr("width", w).attr("height", h);
+
+  projection = d3.geoNaturalEarth1()
+    .scale((w / 6.3))
+    .translate([w / 2, h / 2]);
+
+  path = d3.geoPath().projection(projection);
+
+  zoom = d3.zoom()
+    .scaleExtent([0.8, 12])
+    .on("zoom", (event) => {
+      g.attr("transform", event.transform);
+    });
+
+  svg.call(zoom);
+  g = svg.append("g");
+
+  // Graticule
+  const graticule = d3.geoGraticule()();
+  g.append("path")
+    .datum(graticule)
+    .attr("d", path)
+    .attr("fill", "none")
+    .attr("stroke", "#0d1a2a")
+    .attr("stroke-width", 0.3);
+
+  drawCountries();
+}
+
+function drawCountries() {
+  if (!worldData || !g) return;
+  g.selectAll(".c-path").remove();
+
+  const countries = topojson.feature(worldData, worldData.objects.countries);
+  const tt = document.getElementById("tooltip");
+
+  g.selectAll(".c-path")
+    .data(countries.features)
+    .enter().append("path")
+    .attr("class", d => "c-path" + (d.id == selectedCountryId ? " selected" : ""))
+    .attr("d", path)
+    .attr("fill", d => getCountryColor(+d.id))
+    .on("mousemove", function(event, d) {
+      const c = COUNTRIES[+d.id];
+      if (!c) {
+        tt.style.display = "none";
+        return;
+      }
+      const rate = selectedCurrency === "LOCAL" ? 1 : (fxRates[selectedCurrency] || 1);
+      const sym = getCurrencySymbol(selectedCurrency, c.s);
+      const val = convertPrice(c.p, selectedCurrency, c.c);
+      const disp = sym + formatPrice(val, selectedCurrency, c.c);
+
+      // All currencies mini
+      const allCurHTML = DISPLAY_CURRENCIES.filter(x => x !== "LOCAL").map(cur => {
+        const v = convertPrice(c.p, cur, c.c);
+        const s = getCurrencySymbol(cur, c.s);
+        const f = cur === "JPY" ? v.toFixed(0) : v >= 100 ? v.toFixed(1) : v.toFixed(2);
+        return `<div class="tt-all-item"><span class="tt-all-lbl">${cur} </span><span class="tt-all-val">${s}${f}</span></div>`;
+      }).join("");
+
+      tt.innerHTML = `
+        <div class="tt-country">${c.n.toUpperCase()}</div>
+        <div class="tt-row"><span class="tt-lbl">PRICE (${selectedCurrency === "LOCAL" ? c.c : selectedCurrency})</span><span class="tt-val">${disp}/L</span></div>
+        <div class="tt-row"><span class="tt-lbl">USD PRICE</span><span class="tt-val">$${c.p.toFixed(3)}/L</span></div>
+        <div class="tt-row"><span class="tt-lbl">LOCAL CURRENCY</span><span class="tt-val">${c.s}${(c.p*(fxRates[c.c]||1)).toFixed(c.c==="JPY"||c.c==="IDR"||c.c==="IRR"?0:2)}/L</span></div>
+        <div class="tt-divider"></div>
+        <div class="tt-all">${allCurHTML}</div>
+      `;
+
+      const rect = document.getElementById("map-wrap").getBoundingClientRect();
+      let x = event.clientX - rect.left + 14;
+      let y = event.clientY - rect.top - 10;
+      if (x + 200 > rect.width) x = event.clientX - rect.left - 210;
+      if (y + 180 > rect.height) y = event.clientY - rect.top - 190;
+
+      tt.style.left = x + "px";
+      tt.style.top = y + "px";
+      tt.style.display = "block";
+    })
+    .on("mouseleave", function() {
+      tt.style.display = "none";
+    })
+    .on("click", function(event, d) {
+      const id = +d.id;
+      if (!COUNTRIES[id]) return;
+      selectedCountryId = selectedCountryId === id ? null : id;
+      updateSelectedCountry(selectedCountryId);
+      drawCountries(); // re-render to update selected
+    });
+}
+
+// ── SEARCH ──
+document.getElementById("search-input").addEventListener("input", function() {
+  const q = this.value.toLowerCase().trim();
+  const res = document.getElementById("search-results");
+  if (!q) { res.innerHTML = ""; return; }
+  const matches = Object.entries(COUNTRIES)
+    .filter(([,c]) => c.n.toLowerCase().includes(q))
+    .slice(0, 6);
+  const rate = selectedCurrency === "LOCAL" ? 1 : (fxRates[selectedCurrency] || 1);
+  const sym = selectedCurrency === "LOCAL" ? "$" : (CURRENCIES[selectedCurrency]?.sym || "");
+  res.innerHTML = matches.map(([id,c]) => {
+    const v = c.p * (selectedCurrency === "LOCAL" ? 1 : rate);
+    const disp = sym + (selectedCurrency === "JPY" ? v.toFixed(0) : v.toFixed(2));
+    return `<div class="sr-item" onclick="selectCountry(${id})">
+      <span>${c.n}</span>
+      <span class="sr-price">${disp}</span>
+    </div>`;
+  }).join("");
+});
+
+function selectCountry(id) {
+  selectedCountryId = +id;
+  updateSelectedCountry(selectedCountryId);
+  drawCountries();
+  document.getElementById("search-results").innerHTML = "";
+  document.getElementById("search-input").value = "";
+}
+
+// ── CURRENCY SWITCH ──
+function switchCurrency(cur) {
+  selectedCurrency = cur;
+  document.querySelectorAll(".cur-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.cur === cur);
+  });
+  drawCountries();
+  updateLeftPanel();
+  updateHeaderStats();
+  updateTicker();
+  if (selectedCountryId) updateSelectedCountry(selectedCountryId);
+}
+
+document.querySelectorAll(".cur-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchCurrency(btn.dataset.cur));
+});
+
+// ── ZOOM CONTROLS ──
+document.getElementById("zoom-in").addEventListener("click", () => {
+  svg.transition().call(zoom.scaleBy, 1.6);
+});
+document.getElementById("zoom-out").addEventListener("click", () => {
+  svg.transition().call(zoom.scaleBy, 0.625);
+});
+document.getElementById("zoom-reset").addEventListener("click", () => {
+  svg.transition().call(zoom.transform, d3.zoomIdentity);
+});
+
+// ── LOADING + INIT ──
+async function init() {
+  const bar = document.getElementById("ld-bar");
+  const status = document.getElementById("ld-status");
+
+  status.textContent = "FETCHING EXCHANGE RATES...";
+  bar.style.width = "10%";
+  await fetchFXRates();
+  bar.style.width = "30%";
+
+  status.textContent = "LOADING PETROL PRICES...";
+  await loadPricesJSON();
+  bar.style.width = "55%";
+
+  status.textContent = "LOADING WORLD MAP DATA...";
+  await new Promise(r => setTimeout(r, 150));
+
+  try {
+    worldData = await d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json");
+    bar.style.width = "80%";
+  } catch(e) {
+    console.error("Map data failed:", e);
+  }
+
+  status.textContent = "RENDERING TERMINAL...";
+  bar.style.width = "95%";
+  await new Promise(r => setTimeout(r, 150));
+
+  initMap();
+  updateHeaderStats();
+  updateLeftPanel();
+  updateTicker();
+  updateFXPanel();
+
+  bar.style.width = "100%";
+  await new Promise(r => setTimeout(r, 300));
+  document.getElementById("loading").style.display = "none";
+
+  // Auto-refresh FX every 30 minutes
+  setInterval(async () => {
+    await fetchFXRates();
+    updateHeaderStats();
+    updateLeftPanel();
+    updateTicker();
+    updateFXPanel();
+    if (selectedCountryId) updateSelectedCountry(selectedCountryId);
+    drawCountries();
+  }, 30 * 60 * 1000);
+}
+
+// Handle resize
+window.addEventListener("resize", () => {
+  if (!worldData) return;
+  const container = document.getElementById("map-wrap");
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+  svg.attr("width", w).attr("height", h);
+  projection.scale(w / 6.3).translate([w / 2, h / 2]);
+  path = d3.geoPath().projection(projection);
+  drawCountries();
+});
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,812 @@
+{
+  "updated": "2026-04-12T19:17:27.747Z",
+  "source": "GlobalPetrolPrices.com (baseline Q1 2026)",
+  "count": 115,
+  "prices": {
+    "4": {
+      "n": "Afghanistan",
+      "p": 0.88,
+      "c": "AFN",
+      "s": "؋",
+      "r": "Asia"
+    },
+    "8": {
+      "n": "Albania",
+      "p": 1.52,
+      "c": "ALL",
+      "s": "L",
+      "r": "Europe"
+    },
+    "12": {
+      "n": "Algeria",
+      "p": 0.32,
+      "c": "DZD",
+      "s": "DA",
+      "r": "Africa"
+    },
+    "24": {
+      "n": "Angola",
+      "p": 0.72,
+      "c": "AOA",
+      "s": "Kz",
+      "r": "Africa"
+    },
+    "32": {
+      "n": "Argentina",
+      "p": 0.98,
+      "c": "ARS",
+      "s": "$",
+      "r": "S. America"
+    },
+    "36": {
+      "n": "Australia",
+      "p": 1.56,
+      "c": "AUD",
+      "s": "A$",
+      "r": "Oceania"
+    },
+    "40": {
+      "n": "Austria",
+      "p": 1.75,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "48": {
+      "n": "Bahrain",
+      "p": 0.29,
+      "c": "BHD",
+      "s": "BD",
+      "r": "Middle East"
+    },
+    "50": {
+      "n": "Bangladesh",
+      "p": 1.1,
+      "c": "BDT",
+      "s": "৳",
+      "r": "Asia"
+    },
+    "56": {
+      "n": "Belgium",
+      "p": 1.86,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "64": {
+      "n": "Bhutan",
+      "p": 1.2,
+      "c": "BTN",
+      "s": "Nu",
+      "r": "Asia"
+    },
+    "68": {
+      "n": "Bolivia",
+      "p": 0.55,
+      "c": "BOB",
+      "s": "Bs",
+      "r": "S. America"
+    },
+    "76": {
+      "n": "Brazil",
+      "p": 1.24,
+      "c": "BRL",
+      "s": "R$",
+      "r": "S. America"
+    },
+    "100": {
+      "n": "Bulgaria",
+      "p": 1.5,
+      "c": "BGN",
+      "s": "лв",
+      "r": "Europe"
+    },
+    "104": {
+      "n": "Myanmar",
+      "p": 0.9,
+      "c": "MMK",
+      "s": "K",
+      "r": "Asia"
+    },
+    "116": {
+      "n": "Cambodia",
+      "p": 1.12,
+      "c": "KHR",
+      "s": "฿",
+      "r": "Asia"
+    },
+    "120": {
+      "n": "Cameroon",
+      "p": 1.3,
+      "c": "XAF",
+      "s": "FCFA",
+      "r": "Africa"
+    },
+    "124": {
+      "n": "Canada",
+      "p": 1.15,
+      "c": "CAD",
+      "s": "C$",
+      "r": "N. America"
+    },
+    "144": {
+      "n": "Sri Lanka",
+      "p": 0.97,
+      "c": "LKR",
+      "s": "Rs",
+      "r": "Asia"
+    },
+    "152": {
+      "n": "Chile",
+      "p": 1.35,
+      "c": "CLP",
+      "s": "$",
+      "r": "S. America"
+    },
+    "156": {
+      "n": "China",
+      "p": 1.1,
+      "c": "CNY",
+      "s": "¥",
+      "r": "Asia"
+    },
+    "170": {
+      "n": "Colombia",
+      "p": 0.95,
+      "c": "COP",
+      "s": "$",
+      "r": "S. America"
+    },
+    "188": {
+      "n": "Costa Rica",
+      "p": 1.45,
+      "c": "CRC",
+      "s": "₡",
+      "r": "N. America"
+    },
+    "191": {
+      "n": "Croatia",
+      "p": 1.72,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "192": {
+      "n": "Cuba",
+      "p": 0.7,
+      "c": "CUP",
+      "s": "$",
+      "r": "N. America"
+    },
+    "196": {
+      "n": "Cyprus",
+      "p": 1.7,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "203": {
+      "n": "Czech Republic",
+      "p": 1.65,
+      "c": "CZK",
+      "s": "Kč",
+      "r": "Europe"
+    },
+    "208": {
+      "n": "Denmark",
+      "p": 2.05,
+      "c": "DKK",
+      "s": "kr",
+      "r": "Europe"
+    },
+    "214": {
+      "n": "Dominican Rep.",
+      "p": 1.2,
+      "c": "DOP",
+      "s": "RD$",
+      "r": "N. America"
+    },
+    "218": {
+      "n": "Ecuador",
+      "p": 0.55,
+      "c": "USD",
+      "s": "$",
+      "r": "S. America"
+    },
+    "222": {
+      "n": "El Salvador",
+      "p": 1,
+      "c": "USD",
+      "s": "$",
+      "r": "N. America"
+    },
+    "231": {
+      "n": "Ethiopia",
+      "p": 1,
+      "c": "ETB",
+      "s": "Br",
+      "r": "Africa"
+    },
+    "233": {
+      "n": "Estonia",
+      "p": 1.65,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "246": {
+      "n": "Finland",
+      "p": 1.92,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "250": {
+      "n": "France",
+      "p": 1.87,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "266": {
+      "n": "Gabon",
+      "p": 0.89,
+      "c": "XAF",
+      "s": "FCFA",
+      "r": "Africa"
+    },
+    "276": {
+      "n": "Germany",
+      "p": 1.91,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "288": {
+      "n": "Ghana",
+      "p": 1.05,
+      "c": "GHS",
+      "s": "₵",
+      "r": "Africa"
+    },
+    "300": {
+      "n": "Greece",
+      "p": 1.84,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "320": {
+      "n": "Guatemala",
+      "p": 1.02,
+      "c": "GTQ",
+      "s": "Q",
+      "r": "N. America"
+    },
+    "332": {
+      "n": "Haiti",
+      "p": 1.3,
+      "c": "HTG",
+      "s": "G",
+      "r": "N. America"
+    },
+    "340": {
+      "n": "Honduras",
+      "p": 1.08,
+      "c": "HNL",
+      "s": "L",
+      "r": "N. America"
+    },
+    "344": {
+      "n": "Hong Kong",
+      "p": 2.5,
+      "c": "HKD",
+      "s": "HK$",
+      "r": "Asia"
+    },
+    "348": {
+      "n": "Hungary",
+      "p": 1.55,
+      "c": "HUF",
+      "s": "Ft",
+      "r": "Europe"
+    },
+    "352": {
+      "n": "Iceland",
+      "p": 2.22,
+      "c": "ISK",
+      "s": "kr",
+      "r": "Europe"
+    },
+    "356": {
+      "n": "India",
+      "p": 1.04,
+      "c": "INR",
+      "s": "₹",
+      "r": "Asia"
+    },
+    "360": {
+      "n": "Indonesia",
+      "p": 0.59,
+      "c": "IDR",
+      "s": "Rp",
+      "r": "Asia"
+    },
+    "364": {
+      "n": "Iran",
+      "p": 0.03,
+      "c": "IRR",
+      "s": "﷼",
+      "r": "Middle East"
+    },
+    "368": {
+      "n": "Iraq",
+      "p": 0.48,
+      "c": "IQD",
+      "s": "ع.د",
+      "r": "Middle East"
+    },
+    "372": {
+      "n": "Ireland",
+      "p": 1.84,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "376": {
+      "n": "Israel",
+      "p": 1.91,
+      "c": "ILS",
+      "s": "₪",
+      "r": "Middle East"
+    },
+    "380": {
+      "n": "Italy",
+      "p": 1.82,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "388": {
+      "n": "Jamaica",
+      "p": 1.4,
+      "c": "JMD",
+      "s": "J$",
+      "r": "N. America"
+    },
+    "392": {
+      "n": "Japan",
+      "p": 1.46,
+      "c": "JPY",
+      "s": "¥",
+      "r": "Asia"
+    },
+    "398": {
+      "n": "Kazakhstan",
+      "p": 0.54,
+      "c": "KZT",
+      "s": "₸",
+      "r": "Asia"
+    },
+    "400": {
+      "n": "Jordan",
+      "p": 1.25,
+      "c": "JOD",
+      "s": "JD",
+      "r": "Middle East"
+    },
+    "404": {
+      "n": "Kenya",
+      "p": 1.26,
+      "c": "KES",
+      "s": "Ksh",
+      "r": "Africa"
+    },
+    "410": {
+      "n": "South Korea",
+      "p": 1.55,
+      "c": "KRW",
+      "s": "₩",
+      "r": "Asia"
+    },
+    "414": {
+      "n": "Kuwait",
+      "p": 0.29,
+      "c": "KWD",
+      "s": "KD",
+      "r": "Middle East"
+    },
+    "418": {
+      "n": "Laos",
+      "p": 1.1,
+      "c": "LAK",
+      "s": "₭",
+      "r": "Asia"
+    },
+    "422": {
+      "n": "Lebanon",
+      "p": 1.2,
+      "c": "LBP",
+      "s": "L£",
+      "r": "Middle East"
+    },
+    "434": {
+      "n": "Libya",
+      "p": 0.03,
+      "c": "LYD",
+      "s": "LD",
+      "r": "Africa"
+    },
+    "440": {
+      "n": "Lithuania",
+      "p": 1.6,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "442": {
+      "n": "Luxembourg",
+      "p": 1.6,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "454": {
+      "n": "Malawi",
+      "p": 1.12,
+      "c": "MWK",
+      "s": "MK",
+      "r": "Africa"
+    },
+    "458": {
+      "n": "Malaysia",
+      "p": 0.47,
+      "c": "MYR",
+      "s": "RM",
+      "r": "Asia"
+    },
+    "466": {
+      "n": "Mali",
+      "p": 1.3,
+      "c": "XOF",
+      "s": "FCFA",
+      "r": "Africa"
+    },
+    "484": {
+      "n": "Mexico",
+      "p": 1.02,
+      "c": "MXN",
+      "s": "$",
+      "r": "N. America"
+    },
+    "496": {
+      "n": "Mongolia",
+      "p": 1.2,
+      "c": "MNT",
+      "s": "₮",
+      "r": "Asia"
+    },
+    "504": {
+      "n": "Morocco",
+      "p": 1.35,
+      "c": "MAD",
+      "s": "MAD",
+      "r": "Africa"
+    },
+    "512": {
+      "n": "Oman",
+      "p": 0.37,
+      "c": "OMR",
+      "s": "﷼",
+      "r": "Middle East"
+    },
+    "516": {
+      "n": "Namibia",
+      "p": 1.3,
+      "c": "NAD",
+      "s": "N$",
+      "r": "Africa"
+    },
+    "524": {
+      "n": "Nepal",
+      "p": 1.1,
+      "c": "NPR",
+      "s": "Rs",
+      "r": "Asia"
+    },
+    "528": {
+      "n": "Netherlands",
+      "p": 2.22,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "554": {
+      "n": "New Zealand",
+      "p": 1.82,
+      "c": "NZD",
+      "s": "NZ$",
+      "r": "Oceania"
+    },
+    "558": {
+      "n": "Nicaragua",
+      "p": 1.22,
+      "c": "NIO",
+      "s": "C$",
+      "r": "N. America"
+    },
+    "566": {
+      "n": "Nigeria",
+      "p": 0.55,
+      "c": "NGN",
+      "s": "₦",
+      "r": "Africa"
+    },
+    "578": {
+      "n": "Norway",
+      "p": 2.12,
+      "c": "NOK",
+      "s": "kr",
+      "r": "Europe"
+    },
+    "586": {
+      "n": "Pakistan",
+      "p": 0.75,
+      "c": "PKR",
+      "s": "₨",
+      "r": "Asia"
+    },
+    "591": {
+      "n": "Panama",
+      "p": 1.02,
+      "c": "PAB",
+      "s": "B/.",
+      "r": "N. America"
+    },
+    "600": {
+      "n": "Paraguay",
+      "p": 1.35,
+      "c": "PYG",
+      "s": "₲",
+      "r": "S. America"
+    },
+    "604": {
+      "n": "Peru",
+      "p": 1.25,
+      "c": "PEN",
+      "s": "S/.",
+      "r": "S. America"
+    },
+    "608": {
+      "n": "Philippines",
+      "p": 1.05,
+      "c": "PHP",
+      "s": "₱",
+      "r": "Asia"
+    },
+    "616": {
+      "n": "Poland",
+      "p": 1.55,
+      "c": "PLN",
+      "s": "zł",
+      "r": "Europe"
+    },
+    "620": {
+      "n": "Portugal",
+      "p": 1.8,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "634": {
+      "n": "Qatar",
+      "p": 0.44,
+      "c": "QAR",
+      "s": "QR",
+      "r": "Middle East"
+    },
+    "642": {
+      "n": "Romania",
+      "p": 1.58,
+      "c": "RON",
+      "s": "lei",
+      "r": "Europe"
+    },
+    "643": {
+      "n": "Russia",
+      "p": 0.6,
+      "c": "RUB",
+      "s": "₽",
+      "r": "Europe"
+    },
+    "682": {
+      "n": "Saudi Arabia",
+      "p": 0.25,
+      "c": "SAR",
+      "s": "SR",
+      "r": "Middle East"
+    },
+    "686": {
+      "n": "Senegal",
+      "p": 1.26,
+      "c": "XOF",
+      "s": "FCFA",
+      "r": "Africa"
+    },
+    "694": {
+      "n": "Sierra Leone",
+      "p": 1.2,
+      "c": "SLL",
+      "s": "Le",
+      "r": "Africa"
+    },
+    "703": {
+      "n": "Slovakia",
+      "p": 1.65,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "704": {
+      "n": "Vietnam",
+      "p": 1,
+      "c": "VND",
+      "s": "₫",
+      "r": "Asia"
+    },
+    "705": {
+      "n": "Slovenia",
+      "p": 1.75,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "710": {
+      "n": "South Africa",
+      "p": 1.35,
+      "c": "ZAR",
+      "s": "R",
+      "r": "Africa"
+    },
+    "716": {
+      "n": "Zimbabwe",
+      "p": 1.5,
+      "c": "ZWL",
+      "s": "Z$",
+      "r": "Africa"
+    },
+    "724": {
+      "n": "Spain",
+      "p": 1.67,
+      "c": "EUR",
+      "s": "€",
+      "r": "Europe"
+    },
+    "729": {
+      "n": "Sudan",
+      "p": 0.85,
+      "c": "SDG",
+      "s": "ج.س.",
+      "r": "Africa"
+    },
+    "752": {
+      "n": "Sweden",
+      "p": 1.97,
+      "c": "SEK",
+      "s": "kr",
+      "r": "Europe"
+    },
+    "756": {
+      "n": "Switzerland",
+      "p": 1.95,
+      "c": "CHF",
+      "s": "Fr",
+      "r": "Europe"
+    },
+    "764": {
+      "n": "Thailand",
+      "p": 1.15,
+      "c": "THB",
+      "s": "฿",
+      "r": "Asia"
+    },
+    "780": {
+      "n": "Trinidad & Tobago",
+      "p": 0.4,
+      "c": "TTD",
+      "s": "TT$",
+      "r": "N. America"
+    },
+    "784": {
+      "n": "UAE",
+      "p": 0.63,
+      "c": "AED",
+      "s": "AED",
+      "r": "Middle East"
+    },
+    "788": {
+      "n": "Tunisia",
+      "p": 0.82,
+      "c": "TND",
+      "s": "DT",
+      "r": "Africa"
+    },
+    "792": {
+      "n": "Turkey",
+      "p": 1.25,
+      "c": "TRY",
+      "s": "₺",
+      "r": "Middle East"
+    },
+    "800": {
+      "n": "Uganda",
+      "p": 1.2,
+      "c": "UGX",
+      "s": "USh",
+      "r": "Africa"
+    },
+    "804": {
+      "n": "Ukraine",
+      "p": 1.35,
+      "c": "UAH",
+      "s": "₴",
+      "r": "Europe"
+    },
+    "818": {
+      "n": "Egypt",
+      "p": 0.38,
+      "c": "EGP",
+      "s": "E£",
+      "r": "Africa"
+    },
+    "826": {
+      "n": "United Kingdom",
+      "p": 1.72,
+      "c": "GBP",
+      "s": "£",
+      "r": "Europe"
+    },
+    "840": {
+      "n": "United States",
+      "p": 0.93,
+      "c": "USD",
+      "s": "$",
+      "r": "N. America"
+    },
+    "858": {
+      "n": "Uruguay",
+      "p": 1.65,
+      "c": "UYU",
+      "s": "$U",
+      "r": "S. America"
+    },
+    "860": {
+      "n": "Uzbekistan",
+      "p": 0.68,
+      "c": "UZS",
+      "s": "so'm",
+      "r": "Asia"
+    },
+    "862": {
+      "n": "Venezuela",
+      "p": 0.025,
+      "c": "VES",
+      "s": "Bs.F",
+      "r": "S. America"
+    },
+    "887": {
+      "n": "Yemen",
+      "p": 0.52,
+      "c": "YER",
+      "s": "﷼",
+      "r": "Middle East"
+    },
+    "894": {
+      "n": "Zambia",
+      "p": 1.45,
+      "c": "ZMW",
+      "s": "ZK",
+      "r": "Africa"
+    }
+  }
+}
